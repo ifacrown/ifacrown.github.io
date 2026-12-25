@@ -838,6 +838,14 @@ const countEl=$('count');
 function 개수세기(){
   const n=boxes.filter(x=>x.checked).length + ($('onlyAnalysis').checked?1:0);
   countEl.innerHTML='선택한 항목 <b>'+n+'</b>개';
+  $('dutyCard').style.display = 고지필요() ? '' : 'none';
+}
+/* 2026-12-25 정용찬님: 화재·법률배상·자동차만 고른 손님에게는 3번 고지사항을 안 보인다.
+   아무것도 안 골랐거나, 다른 항목·보장분석이 하나라도 섞이면 그대로 보인다. */
+function 고지필요(){
+  if($('onlyAnalysis').checked) return true;
+  const 고른 = boxes.filter(x=>x.checked);
+  return 고른.length === 0 || 고른.some(x=>!['화재보험','법률·배상책임','자동차보험'].includes(x.value));
 }
 boxes.forEach(b=>b.addEventListener('change',개수세기));
 $('onlyAnalysis').addEventListener('change',개수세기);
@@ -969,6 +977,7 @@ $('병카드들').addEventListener('change', function(e){
 
 /* 시트 「알릴의무」 칸에 들어갈 글 */
 function 알릴의무답변(){
+  if(!고지필요()) return '해당 없음 — 화재·배상책임·자동차만 선택';
   if(고지답 === 'no')  return '없음 — 최근 10년 병원 약·검사·입원·수술 없음';
   if(고지답 === 'idk') return '잘 기억 안 남 — 진료내역 링크 보내기 필요';
   if(고지답 !== 'yes') return '';
@@ -981,6 +990,7 @@ function 알릴의무답변(){
 
 /* 빠진 것이 있으면 [할 말, 데려갈 곳] */
 function 고지검사(){
+  if(!고지필요()) return null;
   if(!고지답) return ['3번 고지사항에서\n「없어요 / 있어요 / 잘 기억 안 나요」 중 하나를 눌러 주세요.', $('고지틀')];
   if(고지답 !== 'yes') return null;
   var 카드들 = 병카드들();
